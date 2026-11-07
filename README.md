@@ -67,6 +67,8 @@ User ──► Vote (reads Staking accounts; makes no CPIs)
   [`GDY4Qu3xGNGZxXdLs1h6eoMXZgJ9aPpv7jtCaqzMoDcN`](https://solscan.io/account/GDY4Qu3xGNGZxXdLs1h6eoMXZgJ9aPpv7jtCaqzMoDcN)
   (multisig [`Db2Q58tTRrYDVFnybbcxNqb1DG4oLXkAKV3cL1QNMLh1`](https://solscan.io/account/Db2Q58tTRrYDVFnybbcxNqb1DG4oLXkAKV3cL1QNMLh1)).
   It is a **2-of-3 multisig and all three members are hardware wallets**.
+- **Timelock:** the multisig's timelock is **24 hours (86,400 seconds)**: an approved proposal cannot be
+  executed until 24 hours after its approval.
 - The same vault is the transfer-hook authority on all three mints and the authority of the protocol's
   admin configuration accounts.
 - **No authority has been burned.** Keeping upgradeability lets the team patch critical bugs.
