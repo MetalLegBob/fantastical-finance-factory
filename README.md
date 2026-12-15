@@ -3,8 +3,7 @@
 Source code for the seven Solana programs that run **The Fantastical Finance Factory** on mainnet-beta.
 
 - Website: <https://fantasticalfactory.com>
-- Documentation: <https://docs.fantasticalfactory.com>. The documentation currently describes V1 and will be
-  updated for V2 once the rollout is finished.
+- Documentation: <https://docs.fantasticalfactory.com>. 
 
 This repository holds **only** the deployed on-chain programs. It is published so that anyone can
 read the code and rebuild it to the exact bytes running on-chain (see
