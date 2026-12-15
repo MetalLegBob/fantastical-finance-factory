@@ -1,0 +1,4 @@
+# Charon needs the exact nightly its release was built against (toolchain/aeneas/rust-toolchain).
+[toolchain]
+channel = "nightly-2026-11-25"
+components = ["rustc-dev", "llvm-tools", "rust-src", "miri"]

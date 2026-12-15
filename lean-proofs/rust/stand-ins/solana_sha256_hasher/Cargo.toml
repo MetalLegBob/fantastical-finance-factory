@@ -1,0 +1,5 @@
+[package]
+name = "solana_sha256_hasher"
+version = "0.0.0"
+edition = "2021"
+publish = false

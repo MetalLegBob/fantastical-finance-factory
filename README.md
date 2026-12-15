@@ -89,6 +89,7 @@ programs/
   vote-program/       Weekly surplus-disposal vote
 idl/                  Anchor IDLs generated from this source
 verification/         Expected on-chain executable hashes
+lean-proofs/          Machine-checked Lean 4 proofs about the program source
 ```
 
 Each program is compiled for the cluster it is deployed to. The default build (no features) is the
@@ -148,8 +149,17 @@ The library name, build image and expected hash for every program are in
 The [Reproduce mainnet hashes](.github/workflows/reproduce-hashes.yml) GitHub Action runs the same
 check for all seven programs.
 
-On-chain verification through the OtterSec verification API (the "verified" badge on Solscan) is
-planned.
+All seven programs are also verified on chain through the OtterSec verification API (the "verified"
+badge on Solscan), against commit `43a1fa37` of this repository (2026-11-03).
+
+## Machine-checked proofs
+
+[`lean-proofs/`](lean-proofs/) holds Lean 4 proofs about these programs: 85 targets proven and 2 refuted
+(both expected), using only Lean's standard axioms.
+The proofs run on a Lean translation of byte-identical copies of the files in `programs/`, made with
+[Aeneas](https://github.com/AeneasVerif/aeneas). Examples: staking stays solvent over any sequence of
+instructions, no pool can ever be emptied, and a position's rewards can never be locked. Read the
+scope notes in [`lean-proofs/README.md`](lean-proofs/README.md) before quoting a result.
 
 ## Security
 

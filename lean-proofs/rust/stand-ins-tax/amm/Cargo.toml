@@ -1,0 +1,8 @@
+[package]
+name = "amm"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anchor-lang = { path = "../anchor_lang", package = "anchor_lang", features = ["amm"] }

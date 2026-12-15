@@ -1,0 +1,5 @@
+# Parallel batch branches append to these files; union-merge keeps every side's lines.
+pins.toml merge=union
+lean/FffProofs.lean merge=union
+lean/FffProofs/Axioms.lean merge=union
+docs/mutations-2026-12-14.md merge=union

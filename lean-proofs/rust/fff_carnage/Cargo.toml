@@ -1,0 +1,25 @@
+[package]
+name = "fff_carnage"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+# Own copy of the stand-in crates (rust/stand-ins-carnage), so the Carnage batch can extend
+# them without touching the ones the other models are extracted from.
+[dependencies]
+anchor-lang = { path = "../stand-ins-carnage/anchor_lang", package = "anchor_lang" }
+anchor-spl = { path = "../stand-ins-carnage/anchor_spl", package = "anchor_spl" }
+orao-solana-vrf = { path = "../stand-ins-carnage/orao_solana_vrf", package = "orao_solana_vrf" }
+
+[features]
+devnet = []
+test = []
+
+[profile.release]
+overflow-checks = true
+
+# Own workspace root, so the crate also builds when this folder sits inside another Cargo workspace.
+[workspace]

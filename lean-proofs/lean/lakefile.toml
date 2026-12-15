@@ -1,0 +1,66 @@
+name = "fff_lean_proofs"
+defaultTargets = ["FffPure", "FffStaking", "FffEpoch", "FffAmm", "FffCarnage", "FffVote", "FffTax", "FffProofs"]
+
+# Pinned Aeneas Lean library (release nightly-2026.12.14-b89ab1e, see ../pins.toml),
+# installed by ../scripts/setup-toolchain.sh with its prebuilt build output.
+[[require]]
+name = "aeneas"
+path = "../toolchain/aeneas/bin/backends/lean"
+
+# The Aeneas model of the live helpers. FunsExternal_Template.lean is deliberately NOT a root:
+# it declares the gaps as axioms; FunsExternal.lean fills them with definitions instead.
+[[lean_lib]]
+name = "FffPure"
+roots = ["FffPure.Types", "FffPure.FunsExternal", "FffPure.Funs"]
+
+[[lean_lib]]
+name = "FffStaking"
+roots = ["FffStaking.Types", "FffStaking.FunsExternal", "FffStaking.Funs"]
+
+[[lean_lib]]
+name = "FffAmm"
+roots = ["FffAmm.Types", "FffAmm.FunsExternal", "FffAmm.Funs"]
+
+[[lean_lib]]
+name = "FffEpoch"
+roots = ["FffEpoch.Types", "FffEpoch.Funs"]
+
+[[lean_lib]]
+name = "FffProofs"
+
+# Epoch state-machine handlers (batch epoch): built as a dependency of FffProofs.
+[[lean_lib]]
+name = "FffEpochSm"
+roots = ["FffEpochSm.Types", "FffEpochSm.FunsExternal", "FffEpochSm.Funs"]
+
+# Conversion vault + transfer hook models (batch vaulthook). Built through FffProofs' imports.
+[[lean_lib]]
+name = "FffVault"
+roots = ["FffVault.Types", "FffVault.FunsExternal", "FffVault.Funs"]
+
+[[lean_lib]]
+name = "FffHook"
+roots = ["FffHook.Types", "FffHook.FunsExternal", "FffHook.Funs"]
+[[lean_lib]]
+name = "FffCarnage"
+roots = ["FffCarnage.TypesExternal", "FffCarnage.Types", "FffCarnage.FunsExternal", "FffCarnage.Funs"]
+
+[[lean_lib]]
+name = "FffVote"
+roots = ["FffVote.Types", "FffVote.FunsExternal", "FffVote.Funs"]
+
+# Tax model (batch/tax): the pure Tax helpers (rate selection, pool classification). The taxed
+# swap handlers do not translate (docs/batch-tax.md).
+[[lean_lib]]
+name = "FffTax"
+roots = ["FffTax.Types", "FffTax.FunsExternal", "FffTax.Funs"]
+
+# Layout mirrors (batch layout, target 100): Tax's raw PoolState readers, its ArbConfig reader and
+# split constants; the AMM fee constants. Built through FffProofs' imports.
+[[lean_lib]]
+name = "FffLayoutTax"
+roots = ["FffLayoutTax.Types", "FffLayoutTax.FunsExternal", "FffLayoutTax.Funs"]
+
+[[lean_lib]]
+name = "FffLayoutAmm"
+roots = ["FffLayoutAmm.Types", "FffLayoutAmm.Funs"]

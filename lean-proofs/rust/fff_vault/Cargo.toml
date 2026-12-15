@@ -1,0 +1,22 @@
+[package]
+name = "fff_vault"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+anchor-lang = { path = "../stand-ins/anchor_lang", package = "anchor_lang", features = ["amm"] }
+anchor-spl = { path = "../stand-ins/anchor_spl", package = "anchor_spl", features = ["amm"] }
+
+[features]
+devnet = []
+localnet = []
+
+[profile.release]
+overflow-checks = true
+
+# Own workspace root, so the crate also builds when this folder sits inside another Cargo workspace.
+[workspace]

@@ -1,0 +1,20 @@
+[package]
+name = "anchor_lang"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anchor_attr = { path = "../anchor_attr" }
+
+[features]
+info_region = []
+# AMM crate only: AccountInfo keys are `&Pubkey` (as the real `AccountInfo::key`), plus
+# `owner`, `Context::program_id`, `Interface` deref and the other AMM-only items.
+amm = []
+# Epoch state-machine crate only (fff_epoch_sm): Program holds its AccountInfo, SystemAccount,
+# Account::key, CpiContext, try_borrow_data, require_keys_neq!, AnchorSerialize/Deserialize.
+epoch_sm = []
+# Vote crate only: `AccountInfo` also carries the account's data bytes (`data`), which
+# `try_borrow_data` returns (the vote program reads the staking `UserStake` and the `Tally` raw).
+vote = []

@@ -1,0 +1,4 @@
+/toolchain
+rust/**/target/
+lean/.lake/
+*.llbc
