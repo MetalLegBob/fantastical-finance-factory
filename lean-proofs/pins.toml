@@ -102,14 +102,27 @@ files = [
 [aeneas]
 release = "nightly-2026.12.14-b89ab1e"      # github.com/AeneasVerif/aeneas
 charon = "0.1.341 (f981ec142c425fd41aa6b1087112af0cb55c9409)"
+# Each hash was computed on our own download and matches the digest GitHub publishes for the asset.
+# scripts/setup-toolchain.sh reads them from here and picks the pair for the platform it runs on.
 assets = [
-  { name = "aeneas-macos-aarch64.tar.gz",                       sha256 = "4010869075a5644a9ef77c7d7833d8f9bf2e06b79eca74fd56bd24731d98dc85" },
-  { name = "lean-build-aeneas-arm64-apple-darwin24.6.0.tar.gz", sha256 = "394e46ac7a1ddb82a879590ccb631b1ab16661807f96da997e4da4b6a32fad58" },
+  { name = "aeneas-macos-aarch64.tar.gz",                        sha256 = "4010869075a5644a9ef77c7d7833d8f9bf2e06b79eca74fd56bd24731d98dc85" },
+  { name = "lean-build-aeneas-arm64-apple-darwin24.6.0.tar.gz",  sha256 = "394e46ac7a1ddb82a879590ccb631b1ab16661807f96da997e4da4b6a32fad58" },
+  { name = "aeneas-linux-x86_64.tar.gz",                         sha256 = "c7f37e5b603cc3c8051f91eb0f2a2a52fc3980d58c838622ea7bc2ef25108061" },
+  { name = "lean-build-aeneas-x86_64-unknown-linux-gnu.tar.gz",  sha256 = "2982a449aee4fb902564390e8d09eab9df7839c88ba70ee763ffaddeaf2abccd" },
+  { name = "aeneas-linux-aarch64.tar.gz",                        sha256 = "a5b7562a9ad7f7fe2c23d789235bb1f2897881de74bf366f5f56f5bea1fb92a6" },
+  { name = "lean-build-aeneas-aarch64-unknown-linux-gnu.tar.gz", sha256 = "ea95f40770334da3a96b361c6f8566ee9b93c68b30d12b578b334aa7df606ed0" },
 ]
 
 [toolchains]
 lean = "leanprover/lean4:v4.36.0"
 rust_for_charon = "nightly-2026-11-25"
+# elan (Lean's toolchain manager) for Linux CI, github.com/leanprover/elan; installed by scripts/ci.sh.
+# elan then fetches the Lean release named in lean/lean-toolchain.
+elan = "v4.5.0"
+elan_assets = [
+  { name = "elan-x86_64-unknown-linux-gnu.tar.gz",  sha256 = "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4" },
+  { name = "elan-aarch64-unknown-linux-gnu.tar.gz", sha256 = "bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695" },
+]
 
 # Batch vaulthook: conversion vault + transfer hook, byte-identical copies from the same commit.
 # lib.rs (both crates) and fff_hook/src/instructions/mod.rs are hand-written (see docs/batch-vaulthook.md).
@@ -136,4 +149,94 @@ files = [
   { copy = "rust/fff_hook/src/instructions/initialize_authority.rs", from = "programs/transfer-hook/src/instructions/initialize_authority.rs", sha256 = "fb16216eebadfa24f4ccb25910a3df4493ef3afe3ad8767fb55c26d94b4b31ee" },
   { copy = "rust/fff_hook/src/instructions/transfer_authority.rs", from = "programs/transfer-hook/src/instructions/transfer_authority.rs", sha256 = "de3bcc72ad68f4a798845618f262b474d8d6e363523afc2a8da4fb20697fee43" },
   { copy = "rust/fff_hook/src/instructions/transfer_hook.rs", from = "programs/transfer-hook/src/instructions/transfer_hook.rs", sha256 = "51d33a491de91d7dad4ec444235356c6356acfcbeafee4bf40b0f2c2ea32c6fa" },
+]
+
+# Trusted base: every file under rust/ that is NOT a copy of live source. These are hand-written
+# and the proofs trust them, so they are pinned too (76 files):
+#   stand-in (31): minimal stand-ins for anchor_lang, anchor_spl, spl_token_2022, orao_solana_vrf,
+#              solana_sha256_hasher, the AMM crate (for Tax) and Tax's split.rs, so Aeneas can
+#              translate the live files unchanged. They define what require!, Account, CPIs, etc.
+#              mean in the model (docs/gap-report.md, "Trusted base").
+#   wiring   (15): each crate's lib.rs / mod.rs, which only declare which live files are modules.
+#   build    (30): Cargo.toml (crate features select cfg branches in the live files), Cargo.lock,
+#              rust-toolchain.toml.
+# scripts/check-source.sh checks every hash here, and fails if a file under rust/ is in neither list.
+[trusted_base]
+files = [
+  { file = "rust/fff_tax/src/helpers/split_standin.rs",         role = "stand-in", sha256 = "2805cb46f98f22b7376bca24d650e38099eeb1cacfea74fd056d40d46ba54064" },
+  { file = "rust/stand-ins-carnage/anchor_attr/Cargo.toml",     role = "stand-in", sha256 = "892b21f80f27927ce055ff266a31408080008748bdbe6db17b5cd6f300df2f3d" },
+  { file = "rust/stand-ins-carnage/anchor_attr/src/lib.rs",     role = "stand-in", sha256 = "beecae6b762bc4fa3a2b7ece93786d7b23d6526a9bc3672f1ef0bd12af68ef48" },
+  { file = "rust/stand-ins-carnage/anchor_lang/Cargo.toml",     role = "stand-in", sha256 = "cd54b2ddaeb477d271c4dfdbb0c9dd3ce831e73d31fe1260a4743ab17f8219ba" },
+  { file = "rust/stand-ins-carnage/anchor_lang/src/lib.rs",     role = "stand-in", sha256 = "835f44ed627549e339a597efca3dfb6c748183cf952b960ef635b1207b5dce01" },
+  { file = "rust/stand-ins-carnage/anchor_spl/Cargo.toml",      role = "stand-in", sha256 = "34831eff6874d05d720c2a3e3f849fedc6a0dc1eab0b6d9c41b4cbe124ae170b" },
+  { file = "rust/stand-ins-carnage/anchor_spl/src/lib.rs",      role = "stand-in", sha256 = "17e42771b560ed00686e41aeff714f6a5b89fc9baa9c616bceeb5fc75a7c9d39" },
+  { file = "rust/stand-ins-carnage/orao_solana_vrf/Cargo.toml", role = "stand-in", sha256 = "5ed34ff18e2dc1d7aaad531f024894f8ce69952e71057fd8870404c823c09677" },
+  { file = "rust/stand-ins-carnage/orao_solana_vrf/src/lib.rs", role = "stand-in", sha256 = "49076128974801af1ac303a539f70e12d6be33a1b7a8e0a996899d7ee5a6c874" },
+  { file = "rust/stand-ins-tax/amm/Cargo.toml",                 role = "stand-in", sha256 = "90454b53fe52407c69a8795becaf7c157ed07affdff32a7808b71cf4114100d3" },
+  { file = "rust/stand-ins-tax/amm/src/lib.rs",                 role = "stand-in", sha256 = "5b0097049d7e24522cf4b0fe6cf8367b22eb3235f743acd5815e8a6336c540de" },
+  { file = "rust/stand-ins-tax/anchor_attr/Cargo.toml",         role = "stand-in", sha256 = "892b21f80f27927ce055ff266a31408080008748bdbe6db17b5cd6f300df2f3d" },
+  { file = "rust/stand-ins-tax/anchor_attr/src/lib.rs",         role = "stand-in", sha256 = "beecae6b762bc4fa3a2b7ece93786d7b23d6526a9bc3672f1ef0bd12af68ef48" },
+  { file = "rust/stand-ins-tax/anchor_lang/Cargo.toml",         role = "stand-in", sha256 = "cd54b2ddaeb477d271c4dfdbb0c9dd3ce831e73d31fe1260a4743ab17f8219ba" },
+  { file = "rust/stand-ins-tax/anchor_lang/src/lib.rs",         role = "stand-in", sha256 = "1a43c888a3bf20e76427898e5de3ba5ae7f036a7b36ec50351a248bfa5895391" },
+  { file = "rust/stand-ins-tax/anchor_spl/Cargo.toml",          role = "stand-in", sha256 = "34831eff6874d05d720c2a3e3f849fedc6a0dc1eab0b6d9c41b4cbe124ae170b" },
+  { file = "rust/stand-ins-tax/anchor_spl/src/lib.rs",          role = "stand-in", sha256 = "685210342dea0dd7d901ca4e6f00e7deb50059e641e490877e36c4515f4df21d" },
+  { file = "rust/stand-ins-tax/orao_solana_vrf/Cargo.toml",     role = "stand-in", sha256 = "5ed34ff18e2dc1d7aaad531f024894f8ce69952e71057fd8870404c823c09677" },
+  { file = "rust/stand-ins-tax/orao_solana_vrf/src/lib.rs",     role = "stand-in", sha256 = "49076128974801af1ac303a539f70e12d6be33a1b7a8e0a996899d7ee5a6c874" },
+  { file = "rust/stand-ins/anchor_attr/Cargo.toml",             role = "stand-in", sha256 = "892b21f80f27927ce055ff266a31408080008748bdbe6db17b5cd6f300df2f3d" },
+  { file = "rust/stand-ins/anchor_attr/src/lib.rs",             role = "stand-in", sha256 = "beecae6b762bc4fa3a2b7ece93786d7b23d6526a9bc3672f1ef0bd12af68ef48" },
+  { file = "rust/stand-ins/anchor_lang/Cargo.toml",             role = "stand-in", sha256 = "e9b11534d3b45c1f6859a34d34d8a87c3a3c9919b2532b94a771bddeec4691ee" },
+  { file = "rust/stand-ins/anchor_lang/src/lib.rs",             role = "stand-in", sha256 = "112860368b5f9d423983ebbd1305d2fd4cf7b2411cd0c2a7624011acbbfa7afd" },
+  { file = "rust/stand-ins/anchor_spl/Cargo.toml",              role = "stand-in", sha256 = "34831eff6874d05d720c2a3e3f849fedc6a0dc1eab0b6d9c41b4cbe124ae170b" },
+  { file = "rust/stand-ins/anchor_spl/src/lib.rs",              role = "stand-in", sha256 = "17e42771b560ed00686e41aeff714f6a5b89fc9baa9c616bceeb5fc75a7c9d39" },
+  { file = "rust/stand-ins/orao_solana_vrf/Cargo.toml",         role = "stand-in", sha256 = "d8f8a6d8ea16b4d17505b5dff9a74f6b3bcaf48e7699a0b5a9d53755d65055e0" },
+  { file = "rust/stand-ins/orao_solana_vrf/src/lib.rs",         role = "stand-in", sha256 = "218d9b0f2e01be059ad136cdc5d2665f3d723ea3f7c8baa72c9ae11231e5d6be" },
+  { file = "rust/stand-ins/solana_sha256_hasher/Cargo.toml",    role = "stand-in", sha256 = "5d5d9285e30b309c54f69b50d48248479b96f93a5e1e12f803cc8547f7b88b71" },
+  { file = "rust/stand-ins/solana_sha256_hasher/src/lib.rs",    role = "stand-in", sha256 = "48e4528e0c8bcf89f492f3c09101aa7709a7b135e2a90f57176f567b0d6ec3b9" },
+  { file = "rust/stand-ins/spl_token_2022/Cargo.toml",          role = "stand-in", sha256 = "3d4932699551bdc15d88b04379ad43d3d76f0932b5d0eba9e1b081ade27ec5b7" },
+  { file = "rust/stand-ins/spl_token_2022/src/lib.rs",          role = "stand-in", sha256 = "8f74a7aa9371901ccb14e47749f9864cbaa0cb9850f885c99665d7c0fa3d1042" },
+  { file = "rust/fff_amm/src/instructions/mod.rs",              role = "wiring",   sha256 = "a9f873c4facd6e388934ed21994f912dc723ae963203d2898c6a93726eb5e2bf" },
+  { file = "rust/fff_amm/src/lib.rs",                           role = "wiring",   sha256 = "9a44c5977bdc85dc3b15f966f18a2433f03562eadc5bc047eea984d78483c587" },
+  { file = "rust/fff_carnage/src/lib.rs",                       role = "wiring",   sha256 = "272e8f335b4230635272951dd63e96469da4cca859cf3534512df515ec61b22c" },
+  { file = "rust/fff_epoch/src/lib.rs",                         role = "wiring",   sha256 = "f3ab6fdbb0f7d6f06e4f5625491329a1c24822ae7bef6301353748f80ea0901d" },
+  { file = "rust/fff_epoch_sm/src/lib.rs",                      role = "wiring",   sha256 = "41bfdd99ffb89331e6153d7a629752e622ce9801598433818995c136737e5b83" },
+  { file = "rust/fff_hook/src/instructions/mod.rs",             role = "wiring",   sha256 = "dd88506102c256577380a51a275c9c9428eaeed3cc41f8fe72949057767f8815" },
+  { file = "rust/fff_hook/src/lib.rs",                          role = "wiring",   sha256 = "a5e5e3d2110fb96612a5f69d72f88dbe5f84ec80f44a41b4fa06383e08e189aa" },
+  { file = "rust/fff_pure/src/lib.rs",                          role = "wiring",   sha256 = "ceccce3e95579766f01cbe5dc92129cb7663d7dab74c5ae1719c1515087c06f2" },
+  { file = "rust/fff_staking/src/instructions/mod.rs",          role = "wiring",   sha256 = "0473db9b9ed9bdd2e28b2212ab4aba7cfddf67b22a82ce09a6f0184548821f3e" },
+  { file = "rust/fff_staking/src/lib.rs",                       role = "wiring",   sha256 = "8983e2920ca255fdd50be67b025682479a80673cb012643f25f47f1d5efd1269" },
+  { file = "rust/fff_tax/src/helpers/mod.rs",                   role = "wiring",   sha256 = "611a266301dd3311aa681cdd1c200f289cccfce3651417c68c5c723b0338336a" },
+  { file = "rust/fff_tax/src/instructions/mod.rs",              role = "wiring",   sha256 = "e223f31d19af1fbacd526b4abc802b2a0b5ecace945bc14302e91e189b660d0b" },
+  { file = "rust/fff_tax/src/lib.rs",                           role = "wiring",   sha256 = "766f8ef035ed079e7e6ea29b1c983df7a2a3b1b2a9c330a3ad292b83d16b0ac9" },
+  { file = "rust/fff_vault/src/lib.rs",                         role = "wiring",   sha256 = "b342cebf166a8a9215969f17cedb9e08a506423a7c94147a6cc9abe8b954404c" },
+  { file = "rust/fff_vote/src/lib.rs",                          role = "wiring",   sha256 = "9df1471b8ca082f1b4bbe24c0f6f07986c2cdb5506b6b415e978a95a278741ec" },
+  { file = "rust/fff_amm/Cargo.lock",                           role = "build",    sha256 = "04f569a4dacd6f908e0f27d80ad3633511e55beb22338f0f25a3699dc3f154d9" },
+  { file = "rust/fff_amm/Cargo.toml",                           role = "build",    sha256 = "7d14c6700eb6e4b1cf72db6942f532dc1098eb540e70840717903997013af4e9" },
+  { file = "rust/fff_amm/rust-toolchain.toml",                  role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_carnage/Cargo.lock",                       role = "build",    sha256 = "8303cdcfd05405d2be6bc9a7ec76a1df30b4c301585a62e164323d57d39227f1" },
+  { file = "rust/fff_carnage/Cargo.toml",                       role = "build",    sha256 = "3cebea96879aef04f099327ee930570edf67343a564e86bbd4c62f416f9a9420" },
+  { file = "rust/fff_carnage/rust-toolchain.toml",              role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_epoch/Cargo.lock",                         role = "build",    sha256 = "830a02f26e182026d475df5aa28d7ba3d59281e36e284267f4986fbdfa07e2bb" },
+  { file = "rust/fff_epoch/Cargo.toml",                         role = "build",    sha256 = "b2f39705bcef032bcf56dec638fda71dc444410e47304f215ed4fc0c75c9c986" },
+  { file = "rust/fff_epoch/rust-toolchain.toml",                role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_epoch_sm/Cargo.lock",                      role = "build",    sha256 = "aa2c605d84dec36e2a16879d89f61d496fbbd603084c051f95afc5df78c5d1f9" },
+  { file = "rust/fff_epoch_sm/Cargo.toml",                      role = "build",    sha256 = "5daead3b56fff3fd55cb69dcae395ef8c115114ed96ce598a2239af985dc28be" },
+  { file = "rust/fff_epoch_sm/rust-toolchain.toml",             role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_hook/Cargo.lock",                          role = "build",    sha256 = "abe727a575206dfeb07b9532065ad19fdfad5ad8ec00a3d062cfe420221fc870" },
+  { file = "rust/fff_hook/Cargo.toml",                          role = "build",    sha256 = "9d622f7e19241bdbd2f76e713c374d98adb2dd378240abe1fbd3fae0961366d4" },
+  { file = "rust/fff_hook/rust-toolchain.toml",                 role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_pure/Cargo.lock",                          role = "build",    sha256 = "57bb8e0c27fb94bce1f96512e40a1ad2c17f57097eb587d1663c6c2db44f7fc3" },
+  { file = "rust/fff_pure/Cargo.toml",                          role = "build",    sha256 = "80780c3d9307b9e71099cd0186384a7548524ee510d6b63d77ef5e31249c572a" },
+  { file = "rust/fff_pure/rust-toolchain.toml",                 role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_staking/Cargo.lock",                       role = "build",    sha256 = "cadcb81834230150d6eeec7ae96e5e3f3953d29001f2c85f145b2a81d64fb911" },
+  { file = "rust/fff_staking/Cargo.toml",                       role = "build",    sha256 = "57e019a65d70f344daea8209d2eecf89344a94b569791c380fe60089c9b43697" },
+  { file = "rust/fff_staking/rust-toolchain.toml",              role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_tax/Cargo.lock",                           role = "build",    sha256 = "ff34e626d53cbb292a28c73f749111f5bf9fe4c780d7af1ebfbded6e08d21743" },
+  { file = "rust/fff_tax/Cargo.toml",                           role = "build",    sha256 = "f19ce7b04e30dfce8bd554983e23f2b04b9f3803a9313b6cdb1d2061b75eeeef" },
+  { file = "rust/fff_tax/rust-toolchain.toml",                  role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_vault/Cargo.lock",                         role = "build",    sha256 = "0b12a7d8ece75b4a510855355ee3446bfd33f13d47d1f3c5ea610e932f5f9526" },
+  { file = "rust/fff_vault/Cargo.toml",                         role = "build",    sha256 = "969528d5180cc17476376132c9a6852de22a94f8b19f74087d472aca39ef32b7" },
+  { file = "rust/fff_vault/rust-toolchain.toml",                role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
+  { file = "rust/fff_vote/Cargo.lock",                          role = "build",    sha256 = "cbbb8f63399f02c1faac7ca5cfb0c099c204c7864405abf9dea353e15087dd36" },
+  { file = "rust/fff_vote/Cargo.toml",                          role = "build",    sha256 = "e2ee5d35f2d96d3335569646139e2bcadf9bb296fa1c14f5e1deeab4632a5394" },
+  { file = "rust/fff_vote/rust-toolchain.toml",                 role = "build",    sha256 = "c8629632725d85efebd45253bdc13dd0bda88ef9ec8135dd19f45756bfafd281" },
 ]

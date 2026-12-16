@@ -1,0 +1,36 @@
+# Checks the Lean proofs in lean-proofs/ from a clean Linux machine: every pinned copy under
+# lean-proofs/rust/ is byte-identical to programs/, then scripts/ci.sh installs the pinned
+# toolchain (SHA-256 checked) and runs scripts/verify.sh (source and trusted-base hashes, gap
+# fills, escape-hatch scan, full build, axiom audit of every theorem).
+name: Lean proofs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lean-proofs/**', 'programs/**', '.github/workflows/lean-proofs.yml']
+  pull_request:
+    paths: ['lean-proofs/**', 'programs/**', '.github/workflows/lean-proofs.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copies under lean-proofs/rust match programs/
+        working-directory: lean-proofs
+        run: ./scripts/check-copies.sh ..
+
+      - name: Free disk space (the build needs about 11 GB)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install the pinned toolchain and check the proofs
+        working-directory: lean-proofs
+        run: ./scripts/ci.sh

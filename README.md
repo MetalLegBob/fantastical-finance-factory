@@ -153,12 +153,14 @@ badge on Solscan), against commit `43a1fa37` of this repository (2026-11-03).
 
 ## Machine-checked proofs
 
-[`lean-proofs/`](lean-proofs/) holds Lean 4 proofs about these programs: 85 targets proven and 2 refuted
-(both expected), using only Lean's standard axioms.
-The proofs run on a Lean translation of byte-identical copies of the files in `programs/`, made with
-[Aeneas](https://github.com/AeneasVerif/aeneas). Examples: staking stays solvent over any sequence of
-instructions, no pool can ever be emptied, and a position's rewards can never be locked. Read the
-scope notes in [`lean-proofs/README.md`](lean-proofs/README.md) before quoting a result.
+[`lean-proofs/`](lean-proofs/) holds Lean 4 proofs about these programs: 85 targets proven, 1 refuted
+(expected) and 1 known issue where Lean shows only part, using only Lean's standard axioms.
+Most proofs run on a Lean translation of byte-identical copies of the files in `programs/`, made with
+[Aeneas](https://github.com/AeneasVerif/aeneas). Where Aeneas cannot translate a file yet, the proofs
+run on a line-by-line hand copy, and the results say which. Examples: staking stays solvent over any
+sequence of instructions, no pool can ever be emptied, and a position's rewards can never be locked.
+The `Lean proofs` workflow rebuilds and checks them on every change to `lean-proofs/` or `programs/`.
+Read the scope notes in [`lean-proofs/README.md`](lean-proofs/README.md) before quoting a result.
 
 ## Security
 

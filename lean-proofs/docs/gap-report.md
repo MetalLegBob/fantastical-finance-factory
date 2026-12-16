@@ -122,8 +122,9 @@ with the pool seeds only in `unstake`. Anchor's account checks (the vault is the
 `[STAKE_VAULT_SEED]` PDA). And in `stake`, that the signing user is not the pool PDA. Without
 that last one, a "stake" whose source is the vault would be a self-transfer that raises
 `total_staked` with no tokens moved. That is why it is a hypothesis.
-`deposit_rewards` and `initialize_stake_pool` are not machine-translated yet: the first only
-moves SOL and `pending_rewards` (an `other` step), the second is the base case.
+In the token model, `deposit_rewards` (it moves only SOL and `pending_rewards`) is an `other`
+step and `initialize_stake_pool` is the base case. Both handlers are machine-translated; their
+theorems are in `Trace.lean` (`deposit_live_preserves`, `init_live_sinv`).
 
 Mutation-checked: see `docs/mutations-2026-12-14.md` (T1–T3, N1, N3, N4).
 
@@ -241,6 +242,37 @@ touch only `AdminConfig`. Target 17's "any run" theorem relies on this list.
   those instructions fail with Overflow from then on. The proofs take "no overflow" as a
   hypothesis there; they do not rule it out. Target 8 (`update_rewards_never_bricks`) shows
   this never locks a position: `update_rewards` still succeeds in every reachable state.
+
+## Trusted base: the hand-written Rust
+Aeneas translates the live files together with hand-written Rust that is not live source. The
+proofs trust it, so it is pinned in `pins.toml` (`[trusted_base]`, 76 files), and
+`scripts/check-source.sh` fails if any of it changes or if a file under `rust/` is pinned in
+neither list.
+- **Stand-ins (31 files, `rust/stand-ins*/` and `rust/fff_tax/src/helpers/split_standin.rs`).**
+  Minimal versions of `anchor_lang`, `anchor_spl`, `spl_token_2022`, `orao_solana_vrf`,
+  `solana_sha256_hasher`, the AMM crate (for Tax) and Tax's `split.rs`. They fix what `require!`,
+  `Account`, `Clock::get()`, the CPI helpers and the rest mean in the model. Where a stand-in body
+  matters it is listed as a gap, in this report (S and A rows) or in a batch note (for example X1
+  in `batch-tax.md`); a mistake in one would be a mistake in the model.
+- **Wiring (15 files).** Each crate's `lib.rs` and `mod.rs`: they declare which live files are
+  modules and nothing else.
+- **Build files (30 files).** Each crate's `Cargo.toml` (no feature is enabled, which selects the
+  mainnet branch of `cfg`-gated code in the live files, for example `COOLDOWN_SECONDS` = 43 200), `Cargo.lock` and `rust-toolchain.toml`.
+
+## Token issuers (outside the model)
+The token assumptions (T22 here, TOK in `batch-amm2.md`, TS-TOK in `batch-tax.md`, and EXT) say
+the token program moves exactly what it is asked to and nothing else moves the programs' tokens.
+Issuer powers can break that, and the live code does not exclude them all:
+- `validate_amount_preserving_mint` (`programs/amm/src/helpers/mint_policy.rs`; opaque in the
+  Lean model) accepts every classic SPL Token mint without further checks. For a Token-2022 mint
+  it rejects only a non-zero transfer fee (current or scheduled). Every other extension passes,
+  including a permanent delegate, the pausable extension and a transfer hook, and so does a
+  freeze authority.
+- An issuer holding such a power can move, freeze or block tokens held by a pool vault or a user.
+  No theorem here covers that; results such as target 15 hold while issuers do not use them.
+- For the PROFIT/MOTION mint the gap is closed by a chain read (see "Target 7" above: no
+  permanent delegate, no pausable extension, no mint or freeze authority). The other mints have
+  not been read for this report.
 
 ## Other assumptions every proof here rests on
 - **Aeneas's translation is faithful** for the constructs used (casts, `checked_*`, `if`, `match`).

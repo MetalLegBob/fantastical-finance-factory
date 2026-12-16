@@ -2,9 +2,9 @@
 
 Target numbers and full statements: [`targets.md`](targets.md). What each model trusts beyond the Rust: [`gap-report.md`](gap-report.md) and the batch notes.
 
-Every target on the list (`targets.md`) has been worked. This page reports the **87 targets that are
-fully settled** (85 proven, 2 refuted). The other 13 are only partly proven so far; they and their
-theorems are not published here. **666 theorems, only Lean's three standard axioms, no `sorry`**
+Every target on the list (`targets.md`) has been worked. This page reports **87 targets**: 85 proven, 1 refuted
+(44) and 1 known issue (98) where Lean shows only the mechanism. The other 13 are only partly
+proven so far; they and their theorems are not published here. **666 theorems, only Lean's three standard axioms, no `sorry`**
 (`./scripts/verify.sh`). Work was split into
 batches (each has notes in `docs/batch-*.md`: amm2, carnage, epoch, epoch2,
 maths, tax, vaulthook, vote, layout). Every batch ran mutation tests (deliberate bugs
@@ -13,11 +13,14 @@ in the live Rust and in the theorem statements); every one recorded is killed
 it found one near-empty theorem (92), one unbound clause (65), and some labels that
 claimed too much (50, 72, 95, the vault helper). All are fixed or relabelled below.
 
-**Tally (published): 85 proven · 2 refuted (both expected: "prove or refute" targets).**
+**Tally (published): 85 proven · 1 refuted (44, expected: a "prove or refute" target) · 1 known
+issue, argued (98).**
 Of the 85, six rest on a line-by-line **hand copy** of Rust that Aeneas cannot translate yet
-(marked ✍️). The rest are on the machine-translated live code or are pure maths.
+(marked ✍️), and two more (50, 67) are part live code, part hand copy. A hand-copy theorem shows
+the copy behaves as stated; that the copy matches the Rust was checked by reading, not by machine.
+The rest are on the machine-translated live code or are pure maths.
 
-Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexample proven)
+Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexample proven) · ⚠️ known issue, argued (Lean covers only part)
 
 | # | Status | What is proven (short) |
 |---|---|---|
@@ -26,7 +29,7 @@ Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexampl
 | 4 | ✅ | Claim pays exactly earned; keeps rent; only claim debits escrow |
 | 5 | ✅ | Lifetime credit ≤ pro-rata share, any run |
 | 6 | ✅ | Unstake forfeits exactly |
-| 7 | ✅ | Vault ≥ total_staked (T22 + EXT) |
+| 7 | ✅ | Vault ≥ total_staked (T22 + EXT). Only this safety half: no theorem says `unstake` succeeds, and cooldowns are not modelled |
 | 8 | ✅ | No position can be bricked |
 | 9 | ✅ | Accumulator never the failing add |
 | 10 | ✅ | Tax split total |
@@ -65,7 +68,7 @@ Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexampl
 | 46 | ✅ | One Carnage buy ≤ 5/59 ≈ 8.47% of tokens, price move ≤ +19.38% |
 | 47 | ✍️ | Spend ≤ cap (holds by construction of the copy); wrap ≤ SOL above rent |
 | 49 | ✅ | The 85% floor only ever fires on dust (buys < 10 lamports) |
-| 50 | ✅ | Buy reverts exactly when the live AMM checks or the floor fail (`buy_reverts_live`); expiry clears the state |
+| 50 | ✅ + ✍️ | Buy reverts exactly when the live AMM checks or the floor fail (`buy_reverts_live`); expiry clears the state |
 | 53 | ✅ | Carnage decision bytes |
 | 54 | ✅ | Burns ARE depth: buy + burn raises SOL reserve and price, never lowers k |
 | 55 | ✍️ | WSOL stranded exactly when sale > cap, by sale − cap |
@@ -78,7 +81,7 @@ Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexampl
 | 64 | ✅ | Consume and fallback exclusive; AlreadyUpdated can never block consume (joint Epoch + Staking run) |
 | 65 | ✅ | Consume accepts only the bound request (sha256 assumption); seeds never repeat |
 | 66 | ✅ | Grinding bound 1 − (245/256)³ ≈ 12.34%, tight |
-| 67 | ✅ | Consume never shortens a pause (live); lanes reject exactly when paused (hand copy) |
+| 67 | ✅ + ✍️ | Consume never shortens a pause (live); lanes reject exactly when paused (hand copy) |
 | 69 | ✅ | ArbConfig always within bounds; no zero roles; roles distinct |
 | 70 | ✅ | Authority changes only by accept, never zero; a pending transfer can always be cancelled |
 | 71 | ✅ | Tripwire can set the pause, never clear it; wallets can never set it |
@@ -105,6 +108,6 @@ Legend: ✅ proven · ✍️ proven on a hand copy · ❌ refuted (counterexampl
 | 95 | ✅ | Burn iff burn > LP; ties → LP default; caller-independent |
 | 96 | ✅ | Each week is finalised at most once; skipped weeks never; W governs W+1 |
 | 97 | ✅ | Genesis = Mon 2024-01-01 00:00 UTC; week arithmetic exact |
-| 98 | ❌ | Counterexample: two wallets with stake S each vote, tally = 2S (known issue) |
+| 98 | ⚠️ | Known issue, argued. Lean shows only the per-wallet mechanism: two wallets each reading stake S vote, tally = 2S (the vote program compares nothing across stake accounts). The same tokens counting twice (unstaked, moved, restaked) needs a joint Staking + Vote proof, not done yet |
 | 99 | ✅ | Vote moves no tokens or lamports |
 | 100 | ✅ | Every layout and constant mirror equal (164 / 273 / 224 bytes; balance at byte 40; fees; split constants) |

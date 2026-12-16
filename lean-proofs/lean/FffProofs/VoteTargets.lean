@@ -1,5 +1,5 @@
 /- Targets 95, 97 and 99 for the Vote program, on the live handlers (`VoteHandlers.lean`) and the
-   run model (`VoteTrace.lean`). Target 98 (a refutation) and the non-vacuity witnesses are in
+   run model (`VoteTrace.lean`). Target 98 (the vote-side mechanism of a known issue) and the non-vacuity witnesses are in
    `VoteWitness.lean`. -/
 import FffProofs.VoteTrace
 open Aeneas Aeneas.Std Result fff_vote

@@ -1,4 +1,4 @@
-/- Non-vacuity witnesses for the Vote theorems, and target 98 (a refutation).
+/- Non-vacuity witnesses for the Vote theorems, and target 98 (the vote-side mechanism of a known issue).
 
    Convention as for the staking and AMM witnesses: the opaque calls are hypotheses
    (`Clock::get` returns a given clock; for a finalize that reads an existing tally, the opaque
@@ -113,7 +113,7 @@ theorem pk_ne (a b : List U8) (ha : a.length = 32) (hb : b.length = 32) (h : a �
 
 theorem ka_ne_kb : KA ≠ KB := pk_ne _ _ _ _ (by decide)
 
-/-! ## Target 98: total vote weight is not bounded by the tokens staked -/
+/-! ## Target 98 (mechanism only): the vote program compares nothing across stake accounts -/
 
 /-- The HaulPolicy `initialize` writes with bump 0. -/
 def HPX : state.HaulPolicy := HP0 0#u8
@@ -122,11 +122,12 @@ def HPX : state.HaulPolicy := HP0 0#u8
 def TallyAfter (W : U64) : state.Tally :=
   state.Tally.mk W 2000000000#u128 0#u128 0#u8 zeroTally.reserved
 
-/-- **98 (refutation).** Two wallets whose stake accounts each read S = 1 000 000 000 raw units
-    vote Burn in the same week through the live handler; the run is reachable and the week's burn
-    counter is 2·S. The vote program compares nothing across stake accounts, so the same S tokens,
-    staked by A, unstaked, moved to B and staked again (staking side, not stitched here), count
-    twice; with n wallets they count n times. Nothing bounds a week's total weight by supply. -/
+/-- **98 (mechanism only).** Two wallets whose stake accounts each read S = 1 000 000 000 raw
+    units vote Burn in the same week through the live handler; the run is reachable and the week's
+    burn counter is 2·S. On its own this is ordinary behaviour (two stakes, two votes). It shows the
+    mechanism of the known issue: the vote program compares nothing across stake accounts. That
+    the same S tokens (staked by A, unstaked, moved to B and staked again) count twice needs the
+    staking side as well; that joint Staking + Vote run is NOT proven here, only argued. -/
 theorem two_wallets_double_weight (c : anchor_lang.Clock) (W : U64)
     (hclk : anchor_lang.Clock.get = ok (.Ok c))
     (hw : constants.current_week c.unix_timestamp = ok (.Ok W)) :
